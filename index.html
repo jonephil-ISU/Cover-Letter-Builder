@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cover Letter Builder | ISU College of Technology</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Merriweather:wght@700&amp;display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+  :root {
+    --orange: #e05c2a;
+    --orange-dark: #c04a1f;
+    --orange-light: #fff4ef;
+    --navy: #1a2340;
+    --navy-mid: #2c3a5c;
+    --gray-100: #f7f8fa;
+    --gray-200: #eef0f4;
+    --gray-300: #d8dce6;
+    --gray-500: #8492a6;
+    --gray-700: #4a5568;
+    --gray-900: #1a202c;
+    --green: #2d8a4e;
+    --green-light: #edf7f1;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; background: var(--gray-100); color: var(--gray-900); line-height: 1.6; min-height: 100vh; }
+
+  header { background: var(--navy); padding: 16px 24px; display: flex; align-items: center; gap: 14px; position: sticky; top: 0; z-index: 10; }
+  .header-badge { background: var(--orange); color: #fff; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 4px 10px; border-radius: 4px; }
+  header h1 { font-family: 'Merriweather', serif; font-size: 1.05rem; color: #fff; }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* STEP 1 */
+  .step1-wrap { max-width: 700px; margin: 40px auto; padding: 0 16px 60px; }
+  .step1-title { font-family: 'Merriweather', serif; font-size: 1.3rem; color: var(--navy); margin-bottom: 6px; }
+  .step1-sub { color: var(--gray-700); font-size: 0.9rem; margin-bottom: 28px; }
+
+  .upload-card { background: #fff; border-radius: 10px; box-shadow: 0 2px 12px rgba(0,0,0,0.07); padding: 24px; margin-bottom: 18px; }
+  .card-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--orange); margin-bottom: 10px; }
+  .card-note { font-size: 0.8rem; color: var(--gray-500); margin-bottom: 12px; line-height: 1.6; }
+
+  .upload-zone { border: 2px dashed var(--gray-300); border-radius: 8px; padding: 28px 20px; text-align: center; cursor: pointer; transition: all 0.2s; background: var(--gray-100); }
+  .upload-zone:hover, .upload-zone.drag { border-color: var(--orange); background: var(--orange-light); }
+  .upload-zone .icon { font-size: 2rem; margin-bottom: 8px; }
+  .upload-zone p { font-size: 0.88rem; color: var(--gray-700); }
+  .upload-zone small { font-size: 0.78rem; color: var(--gray-500); }
+  .upload-success { display: none; background: var(--green-light); border: 1px solid #a8d5b5; border-radius: 8px; padding: 12px 16px; align-items: center; gap: 10px; margin-top: 12px; font-size: 0.87rem; color: var(--gray-700); }
+  .upload-success .check { color: var(--green); font-size: 1.3rem; }
+
+  input[type=text], input[type=email] { width: 100%; border: 1px solid var(--gray-300); border-radius: 6px; padding: 10px 14px; font-family: 'Inter', sans-serif; font-size: 0.88rem; color: var(--gray-900); transition: border-color 0.15s; margin-bottom: 10px; }
+  input[type=text]:focus, input[type=email]:focus { outline: none; border-color: var(--orange); }
+  textarea { width: 100%; border: 1px solid var(--gray-300); border-radius: 6px; padding: 12px 14px; font-family: 'Inter', sans-serif; font-size: 0.88rem; color: var(--gray-900); resize: vertical; line-height: 1.65; transition: border-color 0.15s; }
+  textarea:focus { outline: none; border-color: var(--orange); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .err { display: none; background: #fff0f0; border: 1px solid #f5c6c6; border-radius: 6px; padding: 10px 14px; font-size: 0.84rem; color: #c0392b; margin-top: 10px; }
+  .btn-primary { background: var(--orange); color: #fff; border: none; border-radius: 6px; padding: 13px 28px; font-family: 'Inter', sans-serif; font-size: 0.92rem; font-weight: 600; cursor: pointer; transition: background 0.15s; margin-top: 20px; display: block; width: 100%; }
+  .btn-primary:hover { background: var(--orange-dark); }
+
+  /* STEP 2 */
+  .step2-wrap { max-width: 1100px; margin: 0 auto; padding: 28px 16px 60px; display: flex; flex-direction: column; gap: 20px; }
+  .top-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+  .top-bar-title { font-family: 'Merriweather', serif; font-size: 1.1rem; color: var(--navy); }
+  .top-bar-sub { font-size: 0.82rem; color: var(--gray-500); margin-top: 2px; }
+  .back-link { background: none; border: 1px solid var(--gray-300); border-radius: 6px; color: var(--gray-700); font-size: 0.82rem; cursor: pointer; font-family: 'Inter', sans-serif; padding: 8px 14px; white-space: nowrap; }
+  .back-link:hover { border-color: var(--orange); color: var(--orange); }
+
+  /* Paragraph rows */
+  .para-row { display: grid; grid-template-columns: 260px 1fr; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.07); }
+  .para-ref { background: var(--navy); padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
+  .para-num-label { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+  .p-num { width: 26px; height: 26px; border-radius: 50%; background: var(--orange); color: #fff; font-size: 0.78rem; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .p-title { color: #fff; font-size: 0.9rem; font-weight: 600; }
+  .p-subtitle { color: rgba(255,255,255,0.5); font-size: 0.75rem; }
+  .ref-key { font-size: 0.68rem; font-weight: 700; color: var(--orange); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 2px; }
+  .ref-val { font-size: 0.81rem; color: rgba(255,255,255,0.78); line-height: 1.5; }
+  .ref-val.empty { color: rgba(255,255,255,0.3); font-style: italic; }
+  .jd-ref-label { font-size: 0.68rem; font-weight: 700; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 4px; margin-top: 8px; }
+  .jd-ref-items { display: flex; flex-direction: column; gap: 5px; }
+  .jd-ref-item { background: rgba(255,255,255,0.07); border-radius: 4px; padding: 5px 8px; font-size: 0.75rem; color: rgba(255,255,255,0.65); line-height: 1.5; }
+
+  .para-write { background: #fff; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; }
+  .para-write label { font-size: 0.78rem; font-weight: 600; color: var(--gray-500); }
+  .formula-box { background: var(--orange-light); border-left: 3px solid var(--orange); border-radius: 0 6px 6px 0; padding: 10px 13px; font-size: 0.8rem; color: var(--gray-700); line-height: 1.7; margin-bottom: 8px; }
+  .formula-box strong { color: var(--navy); display: block; margin-bottom: 3px; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .example-box { background: var(--gray-100); border-left: 3px solid var(--gray-300); border-radius: 0 6px 6px 0; padding: 10px 13px; font-size: 0.8rem; color: var(--gray-700); line-height: 1.7; margin-bottom: 8px; }
+  .example-box strong { color: var(--gray-500); display: block; margin-bottom: 3px; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  .formula-fill { color: var(--orange-dark); font-weight: 600; }
+  .wc { font-size: 0.72rem; color: var(--gray-500); text-align: right; }
+
+  /* Header section */
+  .header-section { background: #fff; border-radius: 10px; box-shadow: 0 2px 12px rgba(0,0,0,0.07); padding: 20px 24px; }
+  .header-section-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--orange); margin-bottom: 12px; }
+  .header-preview { font-size: 0.88rem; color: var(--gray-700); line-height: 1.8; }
+
+  /* JD strip */
+  .jd-strip { background: #fff; border-radius: 10px; box-shadow: 0 2px 12px rgba(0,0,0,0.07); overflow: hidden; }
+  .jd-strip-head { background: var(--navy-mid); padding: 10px 18px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: rgba(255,255,255,0.5); }
+  .jd-strip-body { padding: 14px 18px; font-size: 0.82rem; color: var(--gray-700); line-height: 1.7; max-height: 160px; overflow-y: auto; white-space: pre-wrap; }
+
+  /* Preview */
+  .preview-box { background: var(--navy); border-radius: 10px; padding: 28px 32px; }
+  .preview-label { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(255,255,255,0.4); margin-bottom: 16px; }
+  .preview-content { font-size: 0.9rem; color: #fff; line-height: 1.6; white-space: pre-wrap; min-height: 100px; }
+  .preview-content.placeholder { color: rgba(255,255,255,0.3); font-style: italic; }
+
+  /* Checklist */
+  .checklist { list-style: none; background: #fff; border-radius: 10px; box-shadow: 0 2px 12px rgba(0,0,0,0.07); padding: 16px 18px; }
+  .checklist li { display: flex; align-items: flex-start; gap: 8px; font-size: 0.83rem; color: var(--gray-700); padding: 5px 0; border-bottom: 1px solid var(--gray-200); }
+  .checklist li:last-child { border-bottom: none; }
+  .checklist input[type=checkbox] { margin-top: 2px; accent-color: var(--orange); cursor: pointer; }
+
+  .bottom-bar { display: flex; align-items: center; justify-content: space-between; }
+  .total-wc { font-size: 0.82rem; color: var(--gray-500); }
+  .copy-btn { background: var(--orange); color: #fff; border: none; border-radius: 6px; padding: 11px 24px; font-family: 'Inter', sans-serif; font-size: 0.9rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+  .copy-btn:hover { background: var(--orange-dark); }
+
+  #fileInput { display: none; }
+
+  @media (max-width: 700px) {
+    .para-row { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-badge">TGE 1158 / 1159</div>
+  <h1>Cover Letter Builder</h1>
+</header>
+
+<!-- STEP 1 -->
+<div class="screen active" id="screen1">
+  <div class="step1-wrap">
+    <h2 class="step1-title">Let's write your cover letter.</h2>
+    <p class="step1-sub">Upload your resume, fill in your contact details and the employer's information, do a little research on the company, then paste the job description. The tool guides you through four paragraphs.</p>
+
+    <div class="upload-card">
+      <div class="card-label">Your Resume</div>
+      <div class="upload-zone" id="uploadZone"
+           onclick="document.getElementById('fileInput').click()"
+           ondragover="doDragOver(event)" ondragleave="doDragLeave(event)" ondrop="doDrop(event)">
+        <div class="icon">📝</div>
+        <p><strong>Click to upload</strong> or drag and drop</p>
+        <small>Your resume .docx file from the Resume Builder tool</small>
+      </div>
+      <input type="file" id="fileInput" accept=".docx" onchange="handleFile(this.files[0])">
+      <div class="upload-success" id="uploadSuccess">
+        <span class="check">✓</span>
+        <span id="uploadName">Resume loaded</span>
+      </div>
+      <div class="err" id="errFile"></div>
+    </div>
+
+    <div class="upload-card">
+      <div class="card-label">Your Contact Information</div>
+      <input type="text" id="studentName" placeholder="Your Full Name" oninput="updatePreview()">
+      <div class="form-row">
+        <input type="text" id="studentCity" placeholder="City, State" oninput="updatePreview()">
+        <input type="text" id="studentPhone" placeholder="Phone Number" oninput="updatePreview()">
+      </div>
+      <input type="email" id="studentEmail" placeholder="Email Address" oninput="updatePreview()">
+      <input type="text" id="letterDate" placeholder="Date (e.g., July 3, 2026)" oninput="updatePreview()">
+    </div>
+
+    <div class="upload-card">
+      <div class="card-label">Employer Contact Information</div>
+      <input type="text" id="contactName" placeholder="Name of Business Contact (or Hiring Manager)" oninput="updatePreview()">
+      <input type="text" id="contactTitle" placeholder="Their Title (or Department Name)" oninput="updatePreview()">
+      <input type="text" id="orgName" placeholder="Organization Name" oninput="updatePreview()">
+      <input type="text" id="orgStreet" placeholder="Street Address" oninput="updatePreview()">
+      <input type="text" id="orgCityStateZip" placeholder="City, State, Zip" oninput="updatePreview()">
+      <div class="err" id="errContact"></div>
+    </div>
+
+    <div class="upload-card">
+      <div class="card-label">Company Research</div>
+      <p class="card-note">Before you write, spend 5 minutes on the company website. Look at their About Us page, mission statement, or any recent news. Your opening paragraph should show you know something specific about this employer, not just the job title. This is what separates a letter that gets read from one that gets deleted.</p>
+      <input type="text" id="companyFact" placeholder="One specific thing you know about this company (mission, recent work, reputation, values)" oninput="updatePreview()">
+      <input type="text" id="companyValues" placeholder="Why this company appeals to you specifically, not just the role" oninput="updatePreview()">
+    </div>
+
+    <div class="upload-card">
+      <div class="card-label">Job Description</div>
+      <textarea id="jdInput" rows="8" placeholder="Paste the full job posting here."></textarea>
+      <div class="err" id="errJD"></div>
+    </div>
+
+    <button class="btn-primary" onclick="goToWriter()">Open the Cover Letter Writer →</button>
+  </div>
+</div>
+
+<!-- STEP 2 -->
+<div class="screen" id="screen2">
+  <div class="step2-wrap">
+
+    <div class="top-bar">
+      <div>
+        <div class="top-bar-title">Write Your Cover Letter</div>
+        <div class="top-bar-sub">Four paragraphs. Your building blocks and research are lined up next to each one.</div>
+      </div>
+      <button class="back-link" onclick="goBack()">← Start over</button>
+    </div>
+
+    <!-- Header -->
+    <div class="header-section">
+      <div class="header-section-label">Letter Header</div>
+      <div class="header-preview" id="headerPreview"></div>
+    </div>
+
+    <!-- Paragraph 1: Opening -->
+    <div class="para-row">
+      <div class="para-ref" id="ref1">
+        <div class="para-num-label">
+          <div class="p-num">1</div>
+          <div>
+            <div class="p-title">Opening Paragraph</div>
+            <div class="p-subtitle">Hook the reader. Show you know this employer and why you want this role.</div>
+          </div>
+        </div>
+      </div>
+      <div class="para-write">
+        <div class="formula-box" id="formula1"></div>
+        <div class="example-box" id="example1"><strong>Example</strong><span id="example1text">Your example will appear here after uploading your resume.</span></div>
+        <label>Write your opening paragraph (2 to 3 sentences)</label>
+        <textarea id="p1" rows="6" placeholder="Lead with something specific about this employer. Do not open with 'I am writing to apply for.'" oninput="updatePreview()"></textarea>
+        <div class="wc" id="wc1">0 words</div>
+      </div>
+    </div>
+
+    <!-- Paragraph 2: Skills and Alignment -->
+    <div class="para-row">
+      <div class="para-ref" id="ref2">
+        <div class="para-num-label">
+          <div class="p-num">2</div>
+          <div>
+            <div class="p-title">Skills and Alignment</div>
+            <div class="p-subtitle">2 to 3 qualifications directly connected to what this employer needs</div>
+          </div>
+        </div>
+      </div>
+      <div class="para-write">
+        <div class="formula-box" id="formula2"></div>
+        <div class="example-box" id="example2"><strong>Example</strong><span id="example2text">Your example will appear here after uploading your resume.</span></div>
+        <label>Write your skills paragraph</label>
+        <textarea id="p2" rows="7" placeholder="Pick 2 to 3 skills that match the job posting and explain why each one matters for this specific role." oninput="updatePreview()"></textarea>
+        <div class="wc" id="wc2">0 words</div>
+      </div>
+    </div>
+
+    <!-- Paragraph 3: Standout Achievement -->
+    <div class="para-row">
+      <div class="para-ref" id="ref3">
+        <div class="para-num-label">
+          <div class="p-num">3</div>
+          <div>
+            <div class="p-title">Standout Achievement</div>
+            <div class="p-subtitle">Name the result, prove the skill, make the connection to this employer</div>
+          </div>
+        </div>
+      </div>
+      <div class="para-write">
+        <div class="formula-box" id="formula3"></div>
+        <div class="example-box" id="example3"><strong>Example</strong><span id="example3text">Your example will appear here after uploading your resume.</span></div>
+        <label>Write your achievement paragraph</label>
+        <textarea id="p3" rows="7" placeholder="Name one specific accomplishment, the result it produced, and why it matters for this employer." oninput="updatePreview()"></textarea>
+        <div class="wc" id="wc3">0 words</div>
+      </div>
+    </div>
+
+    <!-- Paragraph 4: Closing -->
+    <div class="para-row">
+      <div class="para-ref" id="ref4">
+        <div class="para-num-label">
+          <div class="p-num">4</div>
+          <div>
+            <div class="p-title">Closing</div>
+            <div class="p-subtitle">Thank them, ask for the interview, give your contact info, end with confidence</div>
+          </div>
+        </div>
+      </div>
+      <div class="para-write">
+        <div class="formula-box" id="formula4"></div>
+        <div class="example-box" id="example4"><strong>Example</strong><span id="example4text">Your example will appear here after uploading your resume.</span></div>
+        <label>Write your closing paragraph</label>
+        <textarea id="p4" rows="6" placeholder="Thank them, ask for an interview directly, give your phone and email, end with confidence." oninput="updatePreview()"></textarea>
+        <div class="wc" id="wc4">0 words</div>
+      </div>
+    </div>
+
+    <!-- JD Reference -->
+    <div class="jd-strip">
+      <div class="jd-strip-head">Job Posting Reference</div>
+      <div class="jd-strip-body" id="jdRef"></div>
+    </div>
+
+    <!-- Preview -->
+    <div class="preview-box">
+      <div class="preview-label">Your Cover Letter</div>
+      <div class="preview-content placeholder" id="preview">Your cover letter will appear here as you write above.</div>
+    </div>
+
+    <!-- Checklist -->
+    <ul class="checklist">
+      <li><input type="checkbox"> My opening does not start with "I am writing to apply for."</li>
+      <li><input type="checkbox"> My opening shows I know something specific about this employer.</li>
+      <li><input type="checkbox"> My skills paragraph focuses on 2 to 3 qualifications that match what this employer actually needs.</li>
+      <li><input type="checkbox"> My skills paragraph uses language from the job posting, not generic descriptions.</li>
+      <li><input type="checkbox"> My achievement paragraph names a specific result or outcome, not just a responsibility.</li>
+      <li><input type="checkbox"> My achievement paragraph explains why that accomplishment matters for this role.</li>
+      <li><input type="checkbox"> My closing thanks the employer and asks for an interview directly.</li>
+      <li><input type="checkbox"> My closing tells the employer exactly how to reach me.</li>
+      <li><input type="checkbox"> My letter is one page and between 250 and 350 words.</li>
+      <li><input type="checkbox"> I did not use generic filler phrases. <span id="bannedWarning" style="display:none; color:#c0392b; font-weight:600;">Remove: <span id="bannedFound"></span></span></li>
+    </ul>
+
+    <div class="bottom-bar">
+      <span class="total-wc" id="totalWC">0 words</span>
+      <button class="copy-btn" onclick="downloadCoverLetter()">⬇ Download .docx</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+let blocks = { program:'', status:'', target:'', techSkills:'', softSkills:'', certs:'', accomplishment:'', differentiator:'' };
+
+function doDragOver(e) { e.preventDefault(); document.getElementById('uploadZone').classList.add('drag'); }
+function doDragLeave() { document.getElementById('uploadZone').classList.remove('drag'); }
+function doDrop(e) { e.preventDefault(); doDragLeave(); handleFile(e.dataTransfer.files[0]); }
+
+function handleFile(file) {
+  if (!file) return;
+  const err = document.getElementById('errFile');
+  if (!file.name.endsWith('.docx')) {
+    err.style.display = 'block';
+    err.textContent = 'Please upload a .docx file from the Resume Builder tool.';
+    return;
+  }
+  err.style.display = 'none';
+  document.getElementById('uploadZone').querySelector('p').innerHTML = '<strong>Reading your resume...</strong>';
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    mammoth.extractRawText({ arrayBuffer: e.target.result })
+      .then(function(result) { parseResume(result.value, file.name); })
+      .catch(function() {
+        err.style.display = 'block';
+        err.textContent = 'Could not read that file. Make sure it is a .docx from the Resume Builder tool.';
+        document.getElementById('uploadZone').querySelector('p').innerHTML = '<strong>Click to upload</strong> or drag and drop';
+      });
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function parseResume(text, fileName) {
+
+  // Helper: extract the text of a named section between two headings
+  // Works regardless of how many lines or characters each student has
+  function getSection(sectionHeading, stopHeadings) {
+    const idx = text.indexOf(sectionHeading);
+    if (idx === -1) return '';
+    let endIdx = text.length;
+    for (const h of stopHeadings) {
+      const pos = text.indexOf(h, idx + sectionHeading.length);
+      if (pos !== -1 && pos < endIdx) endIdx = pos;
+    }
+    return text.substring(idx + sectionHeading.length, endIdx).trim();
+  }
+
+  const allHeadings = ['PROFESSIONAL SUMMARY', 'EDUCATION', 'PROJECTS', 'CERTIFICATIONS AND LICENSES', 'CERTIFICATIONS', 'WORK EXPERIENCE', 'AWARDS AND RECOGNITION', 'AWARDS', 'PROFESSIONAL AND STUDENT ORGANIZATIONS'];
+
+  // Parse contact info from top of resume (before Professional Summary)
+  const preSection = text.substring(0, text.indexOf('PROFESSIONAL SUMMARY') !== -1 ? text.indexOf('PROFESSIONAL SUMMARY') : 200);
+  const preLines = preSection.split('\n').map(l => l.trim()).filter(l => l);
+
+  // Name — first non-empty line, all caps
+  if (!document.getElementById('studentName').value && preLines[0]) {
+    const nameLine = preLines[0];
+    if (nameLine === nameLine.toUpperCase() && nameLine.length > 2 && nameLine.length < 60) {
+      const properName = nameLine.toLowerCase().replace(/(?:^|\s)\S/g, c => c.toUpperCase());
+      document.getElementById('studentName').value = properName;
+    }
+  }
+
+  // Contact line — scan first few lines for phone, email, city
+  const contactText = preLines.slice(1, 5).join(' ');
+
+  if (!document.getElementById('studentPhone').value) {
+    const phoneMatch = contactText.match(/\(?\d{3}\)?[\s\-.]?\d{3}[\s\-.]?\d{4}/);
+    if (phoneMatch) document.getElementById('studentPhone').value = phoneMatch[0];
+  }
+  if (!document.getElementById('studentEmail').value) {
+    const emailMatch = contactText.match(/[\w.+-]+@[\w-]+\.[\w.]+/);
+    if (emailMatch) document.getElementById('studentEmail').value = emailMatch[0];
+  }
+  if (!document.getElementById('studentCity').value) {
+    const cityMatch = contactText.match(/([A-Z][a-zA-Z\s]+,\s*[A-Z][a-zA-Z]+)(?:\s*[\|,]|$)/);
+    if (cityMatch) document.getElementById('studentCity').value = cityMatch[1].trim();
+  }
+
+  // Professional Summary — the written prose paragraph between PROFESSIONAL SUMMARY and EDUCATION
+  const summarySection = getSection('PROFESSIONAL SUMMARY', allHeadings.filter(h => h !== 'PROFESSIONAL SUMMARY'));
+  if (!summarySection) {
+    const err = document.getElementById('errFile');
+    err.style.display = 'block';
+    err.textContent = 'Could not find the Professional Summary section. Make sure you are uploading your final resume .docx with a written professional summary at the top.';
+    document.getElementById('uploadZone').querySelector('p').innerHTML = '<strong>Click to upload</strong> or drag and drop';
+    return;
+  }
+
+  // The summary is the first substantial paragraph in that section
+  const summaryLines = summarySection.split('\n').map(l => l.trim()).filter(l => l.length > 30);
+  blocks.summary = summaryLines[0] || '';
+
+  // Technical Skills — scan Education section for "Skill Name: description" pattern
+  const educationSection = getSection('EDUCATION', allHeadings.filter(h => h !== 'EDUCATION'));
+  const techSkillLines = [];
+  if (educationSection) {
+    const edLines = educationSection.split('\n').map(l => l.trim()).filter(l => l);
+    let inTechSkills = false;
+    for (const line of edLines) {
+      if (line.toLowerCase().startsWith('technical skills')) { inTechSkills = true; continue; }
+      if (inTechSkills && allHeadings.some(h => line.toUpperCase().startsWith(h))) break;
+      if (inTechSkills && line.includes(':') && line.length > 10) {
+        const skillName = line.substring(0, line.indexOf(':')).trim();
+        if (skillName && skillName.length < 50) techSkillLines.push(skillName);
+      }
+    }
+  }
+  blocks.techSkills = techSkillLines.slice(0, 5).join(', ');
+
+  // Certifications — first non-empty line in the certifications section
+  const certSection = getSection('CERTIFICATIONS AND LICENSES', allHeadings.filter(h => h !== 'CERTIFICATIONS AND LICENSES'))
+    || getSection('CERTIFICATIONS', allHeadings.filter(h => h !== 'CERTIFICATIONS'));
+  const certLines = certSection ? certSection.split('\n').map(l => l.trim()).filter(l => l.length > 5) : [];
+  blocks.certs = certLines[0] || '';
+
+  // Work Experience — first job title and first bullet point
+  const workSection = getSection('WORK EXPERIENCE', allHeadings.filter(h => h !== 'WORK EXPERIENCE'));
+  if (workSection) {
+    const workLines = workSection.split('\n').map(l => l.trim()).filter(l => l);
+    // First job title is the first line that contains a pipe or is short and bold-like
+    blocks.jobTitle = workLines[0] ? workLines[0].split('|')[0].trim() : '';
+    // First accomplishment bullet — first line longer than 40 chars that is not a date or location
+    const bullet = workLines.find(l => l.length > 40 && !l.match(/^\d{4}/) && !l.includes('Present') && !l.includes('|'));
+    blocks.accomplishment = bullet || '';
+  }
+
+  // Differentiator — pull from the summary itself (it IS the differentiator now)
+  blocks.differentiator = blocks.summary;
+
+  // Target role — try to infer from job title or leave blank
+  blocks.target = blocks.jobTitle || '';
+
+  // Soft skills — not structured in final resume, leave blank for student to reference JD
+  blocks.softSkills = '';
+  blocks.status = '';
+  blocks.program = blocks.summary ? 'See Professional Summary above' : '';
+
+  if (!blocks.summary) {
+    const err = document.getElementById('errFile');
+    err.style.display = 'block';
+    err.textContent = 'Could not read the Professional Summary from this file. Make sure your resume has a written professional summary, not just building blocks.';
+    document.getElementById('uploadZone').querySelector('p').innerHTML = '<strong>Click to upload</strong> or drag and drop';
+    return;
+  }
+
+  document.getElementById('uploadSuccess').style.display = 'flex';
+  document.getElementById('uploadName').textContent = fileName + ' loaded';
+  document.getElementById('uploadZone').style.display = 'none';
+  updatePreview();
+}
+
+
+function refItem(label, val) {
+  const empty = !val || val === 'Not provided' || val === 'None listed';
+  return '<div style="margin-bottom:8px;"><div class="ref-key">' + label + '</div><div class="ref-val' + (empty ? ' empty' : '') + '">' + (empty ? 'Not provided' : val) + '</div></div>';
+}
+
+function buildJDItems(jd, keywords) {
+  const sentences = jd.split(/[.!?\r\n]+/).map(s => s.trim()).filter(s => s.length > 15);
+  const matches = sentences.filter(s => keywords.some(k => s.toLowerCase().includes(k))).slice(0, 3);
+  if (!matches.length) return '';
+  return '<div class="jd-ref-items">' + matches.map(m => '<div class="jd-ref-item">' + m + '</div>').join('') + '</div>';
+}
+
+function goToWriter() {
+  try {
+  const jd = document.getElementById('jdInput').value.trim();
+  const contactName = document.getElementById('contactName').value.trim();
+  const errJD = document.getElementById('errJD');
+  const errContact = document.getElementById('errContact');
+  const errFile = document.getElementById('errFile');
+  let ok = true;
+
+  if (!blocks.summary && !blocks.techSkills) {
+    errFile.style.display = 'block';
+    errFile.textContent = 'Please upload your final resume .docx file first.';
+    ok = false;
+  }
+  if (!contactName) {
+    errContact.style.display = 'block';
+    errContact.textContent = 'Please enter the employer contact name before continuing.';
+    ok = false;
+  }
+  if (!jd || jd.length < 50) {
+    errJD.style.display = 'block';
+    errJD.textContent = 'Please paste your job description before continuing.';
+    ok = false;
+  }
+  if (!ok) return;
+
+  const org = document.getElementById('orgName').value.trim() || 'the organization';
+  const companyFact = document.getElementById('companyFact').value.trim();
+  const companyValues = document.getElementById('companyValues').value.trim();
+  const phone = document.getElementById('studentPhone').value || '[your phone]';
+  const email = document.getElementById('studentEmail').value || '[your email]';
+  const values = companyValues || '[their values or mission]';
+  const fact = companyFact || '[something impressive about this company]';
+
+  // Ref panels
+  document.getElementById('ref1').innerHTML =
+    '<div class="para-num-label"><div class="p-num">1</div><div><div class="p-title">Opening Paragraph</div><div class="p-subtitle">Hook the reader. Show you know this employer and why you want this role.</div></div></div>' +
+    refItem('Your Professional Summary', blocks.summary) +
+    (companyFact ? '<div class="jd-ref-label">What You Know About This Employer</div><div class="jd-ref-items"><div class="jd-ref-item">' + companyFact + '</div></div>' : '') +
+    (companyValues ? '<div class="jd-ref-items" style="margin-top:5px;"><div class="jd-ref-item">Why this employer: ' + companyValues + '</div></div>' : '');
+
+  document.getElementById('ref2').innerHTML =
+    '<div class="para-num-label"><div class="p-num">2</div><div><div class="p-title">Skills and Alignment</div><div class="p-subtitle">2 to 3 qualifications directly connected to what this employer needs</div></div></div>' +
+    refItem('Your Technical Skills', blocks.techSkills) +
+    refItem('Certifications', blocks.certs) +
+    '<div class="jd-ref-label">From the job posting</div>' +
+    buildJDItems(jd, ['required','must','experience','knowledge','proficiency','skill','qualified']);
+
+  document.getElementById('ref3').innerHTML =
+    '<div class="para-num-label"><div class="p-num">3</div><div><div class="p-title">Standout Achievement</div><div class="p-subtitle">Name the result, prove the skill, make the connection to this employer</div></div></div>' +
+    refItem('From Your Work Experience', blocks.accomplishment) +
+    '<div class="jd-ref-label">From the job posting</div>' +
+    buildJDItems(jd, ['responsible','manage','develop','deliver','improve','implement','lead','support']);
+
+  document.getElementById('ref4').innerHTML =
+    '<div class="para-num-label"><div class="p-num">4</div><div><div class="p-title">Closing</div><div class="p-subtitle">Thank them, ask for the interview, give your contact info, end with confidence</div></div></div>' +
+    '<div style="margin-top:8px;"><div class="ref-key">Your Contact Info</div><div class="ref-val">' +
+    [phone, email].filter(v => v && v !== '[your phone]' && v !== '[your email]').join(' | ') +
+    '</div></div>';
+
+  // Formulas — guidance boxes for each paragraph
+  document.getElementById('formula1').innerHTML =
+    '<strong>What this paragraph needs to do</strong>' +
+    'Open with a direct statement of why you want this specific job at this specific organization. ' +
+    'Show you have done your homework on the employer. Name something real and specific about them. ' +
+    'Connect it to your background in one or two sentences. Keep it to 2 to 3 sentences total. ' +
+    'Do not open with "I am writing to apply for." Lead with something that earns the reader\'s attention.' +
+    (fact ? '<br><br><span class="formula-fill">Your research: ' + fact + '</span>' : '') +
+    (values ? '<br><span class="formula-fill">Why this employer: ' + values + '</span>' : '');
+
+  document.getElementById('formula2').innerHTML =
+    '<strong>What this paragraph needs to do</strong>' +
+    'Pick 2 to 3 of your strongest skills or qualifications from your resume and connect each one directly to what this employer is asking for. ' +
+    'Use the language from the job posting. Do not repeat your whole resume — pick what is most relevant and explain why it matters here.' +
+    (blocks.techSkills ? '<br><br><span class="formula-fill">Your technical skills to draw from: ' + blocks.techSkills + '</span>' : '') +
+    (blocks.certs && blocks.certs !== 'None listed' ? '<br><span class="formula-fill">Your certification: ' + blocks.certs + '</span>' : '');
+
+  document.getElementById('formula3').innerHTML =
+    '<strong>What this paragraph needs to do</strong>' +
+    'Go deeper on one specific accomplishment from your work experience. Name the result, the scale, and what you actually did. ' +
+    'Then connect it explicitly to what this employer needs. This is the paragraph that proves you can do the work.' +
+    (blocks.accomplishment ? '<br><br><span class="formula-fill">From your work experience: ' + (blocks.accomplishment.length > 150 ? blocks.accomplishment.substring(0, 150) + '...' : blocks.accomplishment) + '</span>' : '');
+
+  document.getElementById('formula4').innerHTML =
+    '<strong>What this paragraph needs to do</strong>' +
+    'Thank the employer. Express clear enthusiasm for this specific role and organization. ' +
+    'Ask for an interview directly and tell them how to reach you. ' +
+    'End on a forward-looking note that is confident without being over the top.' +
+    '<br><br><span class="formula-fill">Your contact info: ' + phone + ' | ' + email + '</span>';
+
+  // Populate example boxes above each textarea with student-specific examples
+  const p1techShort = blocks.techSkills ? blocks.techSkills.split(',').slice(0,2).map(s => s.trim()).join(' and ') : 'my field';
+
+  // Example 1 - Opening: reason + skills + what that combination means for this employer
+  const ex1org = org !== 'the organization' ? org : 'this organization';
+  const ex1reason = values && values !== '[their values or mission]'
+    ? values.charAt(0).toUpperCase() + values.slice(1).replace(/\.?\s*$/, '') + '.'
+    : ex1org + ' has a reputation and mission that aligns directly with my professional values.';
+  const ex1 = ex1reason + ' With my background in ' + p1techShort + ', I bring both the technical foundation and the professional experience this role calls for.' +
+    ' I have spent my career developing exactly the skills this position requires, and I am genuinely excited about the opportunity to apply them in an organization whose mission I already believe in.';
+  const ex1el = document.getElementById('example1text');
+  if (ex1el) ex1el.textContent = ex1;
+
+  // Example 2 - Skills: match + cert + what that combination means + no ramp-up needed
+  const certName = blocks.certs && blocks.certs !== 'None listed' ? blocks.certs.split(',')[0].trim() : '';
+  const ex2cert = certName ? ' I also hold the ' + certName + ' certification, which directly meets one of this posting\'s stated requirements.' : '';
+  const ex2 = 'My hands-on experience in ' + p1techShort + ' aligns directly with what this role requires.' + ex2cert +
+    ' I have applied these skills in real professional settings, not just in coursework, and I understand the day-to-day demands this kind of role places on a person.' +
+    ' That means I can step into this position and begin contributing without a lengthy ramp-up period.';
+  const ex2el = document.getElementById('example2text');
+  if (ex2el) ex2el.textContent = ex2;
+
+  // Example 3 - Achievement: full accomplishment + what it shows + why it matters to this employer
+  const rawAccom = blocks.accomplishment || '[Describe a specific accomplishment from your work experience with a measurable result.]';
+  const sentences3 = rawAccom.match(/[^.!?]+[.!?]+/g) || [rawAccom];
+  const ex3base = sentences3[0].trim();
+  const ex3second = sentences3.length > 1 ? ' ' + sentences3[1].trim() : '';
+  const ex3 = ex3base + ex3second +
+    ' This work required the ability to translate complex ideas into clear, practical learning experiences — the same skill this role demands.' +
+    ' I am confident that the approach and results I demonstrated there are directly transferable to ' + ex1org + '.';
+  const ex3el = document.getElementById('example3text');
+  if (ex3el) ex3el.textContent = ex3;
+
+  // Example 4 - Closing: gratitude + specific enthusiasm + ask + contact + forward-looking
+  const ex4 = 'Thank you for your time and consideration.' +
+    ' I am enthusiastic about the possibility of joining ' + ex1org + ' and would welcome the opportunity to talk through how my background, my record of results, and my genuine commitment to this kind of work make me the right fit for your team.' +
+    ' Please feel free to contact me at ' + phone + ' or ' + email + '.' +
+    ' I look forward to the conversation.';
+  const ex4el = document.getElementById('example4text');
+  if (ex4el) ex4el.textContent = ex4;
+
+
+  document.getElementById('jdRef').textContent = jd;
+  updateHeaderPreview();
+  updatePreview();
+
+  document.getElementById('screen1').classList.remove('active');
+  document.getElementById('screen2').classList.add('active');
+  window.scrollTo(0, 0);
+  } catch(e) {
+    alert('Something went wrong opening the writer. Error: ' + e.message + '\n\nPlease make sure you have uploaded your resume and filled in the required fields.');
+    console.error(e);
+  }
+}
+
+function updateHeaderPreview() {
+  const name = document.getElementById('studentName').value || '[Your Name]';
+  const city = document.getElementById('studentCity').value || '[City, State]';
+  const phone = document.getElementById('studentPhone').value || '[Phone]';
+  const email = document.getElementById('studentEmail').value || '[Email]';
+  const date = document.getElementById('letterDate').value || '[Date]';
+  const contactName = document.getElementById('contactName').value || '[Contact Name]';
+  const contactTitle = document.getElementById('contactTitle').value || '[Their Title]';
+  const org = document.getElementById('orgName').value || '[Organization]';
+  const street = document.getElementById('orgStreet').value || '[Street Address]';
+  const cityzip = document.getElementById('orgCityStateZip').value || '[City, State, Zip]';
+
+  document.getElementById('headerPreview').innerHTML =
+    '<strong>' + name + '</strong><br>' +
+    city + '   |   ' + phone + '   |   ' + email + '<br><br>' +
+    date + '<br><br>' +
+    '<strong>' + contactName + '</strong>, ' + contactTitle + '<br>' +
+    org + '<br>' +
+    street + '<br>' +
+    cityzip + '<br><br>' +
+    'Dear ' + contactName + ',';
+}
+
+function goBack() {
+  document.getElementById('screen2').classList.remove('active');
+  document.getElementById('screen1').classList.add('active');
+}
+
+function wc(text) { return text.trim() ? text.trim().split(/\s+/).length : 0; }
+
+function updatePreview() {
+  updateHeaderPreview();
+
+  const name = document.getElementById('studentName').value || '[Your Name]';
+  const city = document.getElementById('studentCity').value || '[City, State]';
+  const phone = document.getElementById('studentPhone').value || '[Phone]';
+  const email = document.getElementById('studentEmail').value || '[Email]';
+  const date = document.getElementById('letterDate').value || '[Date]';
+  const contactName = document.getElementById('contactName').value || '[Contact Name]';
+  const contactTitle = document.getElementById('contactTitle').value || '[Their Title]';
+  const org = document.getElementById('orgName').value || '[Organization]';
+  const street = document.getElementById('orgStreet').value || '[Street Address]';
+  const cityzip = document.getElementById('orgCityStateZip').value || '[City, State, Zip]';
+
+  const p1 = document.getElementById('p1') ? document.getElementById('p1').value.trim() : '';
+  const p2 = document.getElementById('p2') ? document.getElementById('p2').value.trim() : '';
+  const p3 = document.getElementById('p3') ? document.getElementById('p3').value.trim() : '';
+  const p4 = document.getElementById('p4') ? document.getElementById('p4').value.trim() : '';
+
+  ['p1','p2','p3','p4'].forEach(function(id, i) {
+    const el = document.getElementById(id);
+    const wcEl = document.getElementById('wc' + (i+1));
+    if (el && wcEl) wcEl.textContent = wc(el.value) + ' words';
+  });
+
+  const header =
+    name + '\n' +
+    city + '   |   ' + phone + '   |   ' + email + '\n\n' +
+    date + '\n\n' +
+    contactName + ', ' + contactTitle + '\n' +
+    org + '\n' +
+    street + '\n' +
+    cityzip + '\n\n' +
+    'Dear ' + contactName + ',\n\n';
+
+  const body = [p1, p2, p3, p4].filter(p => p).join('\n\n');
+  const closing = '\n\nSincerely,\n\n\n\n' + name;
+
+  const preview = document.getElementById('preview');
+  if (!preview) return;
+
+  if (!p1 && !p2 && !p3 && !p4) {
+    preview.textContent = 'Your cover letter will appear here as you write above.';
+    preview.className = 'preview-content placeholder';
+  } else {
+    preview.textContent = header + body + closing;
+    preview.className = 'preview-content';
+  }
+
+  const total = wc([p1, p2, p3, p4].join(' '));
+  const twc = document.getElementById('totalWC');
+  if (twc) twc.textContent = total + ' words';
+
+  const banned = [
+    'hardworking','hard working','hard-working','team player','team-player',
+    'passionate','passion for','go-getter','go getter','results-driven','results driven',
+    'detail-oriented','detail oriented','proven track record','self-starter','self starter',
+    'think outside the box','synergy','leverage','guru','ninja','rockstar',
+    'dynamic','motivated individual','people person','strong work ethic','fast learner','quick learner'
+  ];
+  const fullText = [p1, p2, p3, p4].join(' ').toLowerCase();
+  const found = banned.filter(w => fullText.includes(w));
+  const warn = document.getElementById('bannedWarning');
+  const foundEl = document.getElementById('bannedFound');
+  if (warn && foundEl) {
+    if (found.length) { warn.style.display = 'inline'; foundEl.textContent = found.join(', '); }
+    else { warn.style.display = 'none'; }
+  }
+}
+
+function downloadCoverLetter() {
+  const name = document.getElementById('studentName').value || '[Your Name]';
+  const city = document.getElementById('studentCity').value || '[City, State]';
+  const phone = document.getElementById('studentPhone').value || '[Phone]';
+  const email = document.getElementById('studentEmail').value || '[Email]';
+  const date = document.getElementById('letterDate').value || '[Date]';
+  const contactName = document.getElementById('contactName').value || '[Contact Name]';
+  const contactTitle = document.getElementById('contactTitle').value || '[Their Title]';
+  const org = document.getElementById('orgName').value || '[Organization]';
+  const street = document.getElementById('orgStreet').value || '[Street Address]';
+  const cityzip = document.getElementById('orgCityStateZip').value || '[City, State, Zip]';
+  const p1 = document.getElementById('p1').value.trim();
+  const p2 = document.getElementById('p2').value.trim();
+  const p3 = document.getElementById('p3').value.trim();
+  const p4 = document.getElementById('p4').value.trim();
+
+  if (!p1 && !p2 && !p3 && !p4) { alert('Write your paragraphs first before downloading.'); return; }
+  if (typeof JSZip === 'undefined') { alert('JSZip library is not loaded. Please check your internet connection and reload the page.'); return; }
+
+  function esc(str) {
+    return (str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function wp(text, opts) {
+    opts = opts || {};
+    const sz = opts.sz || '22';
+    const bold = opts.bold ? '<w:b/>' : '';
+    const color = opts.color ? '<w:color w:val="' + opts.color + '"/>' : '';
+    const spaceAfter = opts.after !== undefined ? opts.after : '160';
+    const align = opts.center ? '<w:jc w:val="left"/>' : '';
+    return '<w:p>' +
+      '<w:pPr><w:spacing w:after="' + spaceAfter + '"/>' + align + '</w:pPr>' +
+      '<w:r><w:rPr><w:sz w:val="' + sz + '"/><w:szCs w:val="' + sz + '"/>' + bold + color + '</w:rPr>' +
+      '<w:t xml:space="preserve">' + esc(text || '') + '</w:t></w:r>' +
+      '</w:p>';
+  }
+
+  function wempty() { return '<w:p><w:pPr><w:spacing w:after="0"/></w:pPr></w:p>'; }
+
+  // Build body paragraphs — split on newlines within each paragraph
+  function wbody(text) {
+    if (!text) return '';
+    const lines = text.split('\n');
+    return lines.map(function(line, i) {
+      return '<w:p><w:pPr><w:spacing w:after="' + (i === lines.length - 1 ? '200' : '0') + '"/></w:pPr>' +
+        '<w:r><w:rPr><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr>' +
+        '<w:t xml:space="preserve">' + esc(line) + '</w:t></w:r></w:p>';
+    }).join('') + wempty();
+  }
+
+  const bodyXML =
+    wp(name, { sz: '28', bold: true, after: '40' }) +
+    wp(city + '   |   ' + phone + '   |   ' + email, { sz: '18', color: '555555', after: '160' }) +
+    wp(date, { after: '120' }) +
+    wp(contactName + ', ' + contactTitle, { after: '0' }) +
+    wp(org, { after: '0' }) +
+    wp(street, { after: '0' }) +
+    wp(cityzip, { after: '120' }) +
+    wp('Dear ' + contactName + ',', { after: '120' }) +
+    (p1 ? wbody(p1) : '') +
+    (p2 ? wbody(p2) : '') +
+    (p3 ? wbody(p3) : '') +
+    (p4 ? wbody(p4) : '') +
+    wp('Sincerely,', { after: '0' }) +
+    wempty() + wempty() + wempty() +
+    wp(name, { bold: true, after: '0' });
+
+  const documentXML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<w:document xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas" ' +
+    'xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" ' +
+    'xmlns:o="urn:schemas-microsoft-com:office:office" ' +
+    'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" ' +
+    'xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" ' +
+    'xmlns:v="urn:schemas-microsoft-com:vml" ' +
+    'xmlns:wp14="http://schemas.microsoft.com/office/word/2010/wordprocessingDrawing" ' +
+    'xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" ' +
+    'xmlns:w10="urn:schemas-microsoft-com:office:word" ' +
+    'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" ' +
+    'xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" ' +
+    'xmlns:wpg="http://schemas.microsoft.com/office/word/2010/wordprocessingGroup" ' +
+    'xmlns:wpi="http://schemas.microsoft.com/office/word/2010/wordprocessingInk" ' +
+    'xmlns:wne="http://schemas.microsoft.com/office/word/2006/wordml" ' +
+    'xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape" mc:Ignorable="w14 wp14">' +
+    '<w:body>' +
+    '<w:sectPr>' +
+    '<w:pgSz w:w="12240" w:h="15840"/>' +
+    '<w:pgMar w:top="1080" w:right="1260" w:bottom="1080" w:left="1260" w:header="708" w:footer="708" w:gutter="0"/>' +
+    '</w:sectPr>' +
+    bodyXML +
+    '</w:body></w:document>';
+
+  const relsXML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+    '</Relationships>';
+
+  const stylesXML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+    '<w:docDefaults><w:rPrDefault><w:rPr>' +
+    '<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/>' +
+    '<w:sz w:val="22"/><w:szCs w:val="22"/>' +
+    '</w:rPr></w:rPrDefault></w:docDefaults>' +
+    '</w:styles>';
+
+  const contentTypesXML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+    '<Default Extension="xml" ContentType="application/xml"/>' +
+    '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
+    '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>' +
+    '</Types>';
+
+  const rootRelsXML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>' +
+    '</Relationships>';
+
+  const zip = new JSZip();
+  zip.file('[Content_Types].xml', contentTypesXML);
+  zip.file('_rels/.rels', rootRelsXML);
+  zip.file('word/document.xml', documentXML);
+  zip.file('word/styles.xml', stylesXML);
+  zip.file('word/_rels/document.xml.rels', relsXML);
+
+  zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' })
+    .then(function(blob) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const safeName = name.replace(/[^a-zA-Z0-9]/g, '_');
+      a.download = 'Cover_Letter_' + safeName + '.docx';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    })
+    .catch(function(e) {
+      alert('Could not generate the document: ' + e.message);
+    });
+}
+</script>
+</body>
+</html>
